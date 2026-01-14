@@ -33,22 +33,12 @@ export const SECTION_LIST_MOCK_DATA = [
   },
 ];
 
-/**
- * 3. Implement this function to transform the raw data
- * retrieved by the getMenuItems() function inside the database.js file
- * into the data structure a SectionList component expects as its "sections" prop.
- * @see https://reactnative.dev/docs/sectionlist as a reference
- */
-export function getSectionListData(data) {
-  // SECTION_LIST_MOCK_DATA is an example of the data structure you need to return from this function.
-  // The title of each section should be the category.
-  // The data property should contain an array of menu items.
-  // Each item has the following properties: "id", "title" and "price"
-  const sections = ["Appetizers", "Salads", "Beverages"];
+export function organizeByCategories(menuItems) {
+  const categoryList = ["Appetizers", "Salads", "Beverages"];
 
-  const transformedData = sections.map((section) => {
-    const filteredData = data
-      .filter((item) => item.category === section)
+  return categoryList.map((categoryName) => {
+    const itemsInCategory = menuItems
+      .filter((item) => item.category === categoryName)
       .map(({ id, title, price }) => ({
         id,
         title,
@@ -56,22 +46,20 @@ export function getSectionListData(data) {
       }));
 
     return {
-      title: section,
-      data: filteredData,
+      title: categoryName,
+      data: itemsInCategory,
     };
   });
-
-  return transformedData;
 }
 
-export function useUpdateEffect(effect, dependencies = []) {
-  const isInitialMount = useRef(true);
+export function useSkipInitialEffect(effectCallback, dependencies = []) {
+  const firstRender = useRef(true);
 
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (firstRender.current) {
+      firstRender.current = false;
     } else {
-      return effect();
+      return effectCallback();
     }
   }, dependencies);
 }
